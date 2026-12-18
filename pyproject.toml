@@ -1,0 +1,41 @@
+[project]
+name = "csv-agent"
+version = "0.1.0"
+description = "Агент для анализа CSV на LangGraph и pandas"
+readme = "README.md"
+requires-python = ">=3.11,<3.15"
+dependencies = [
+    "langgraph (>=1.3.4,<2.0.0)",
+    "pandas (>=3.1.2,<4.0.0)",
+    "ollama (>=0.6.5,<0.7.0)",
+    "httpx (>=0.29.0,<0.30.0)",
+]
+
+[project.scripts]
+csv-agent = "csv_agent.cli:main"
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[dependency-groups]
+dev = [
+    "pytest (>=9.2.0,<10.0.0)",
+    "pylint (>=4.2.0,<5.0.0)",
+    "flake8 (>=7.5.0,<8.0.0)",
+    "pyflakes (>=4.1.0,<5.0.0)",
+    "pyright[nodejs] (>=1.1.414,<2.0.0)"
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["ollama: проверка с локальной моделью qwen3:8b"]
+
+[tool.pylint.messages_control]
+disable = ["missing-module-docstring", "missing-function-docstring", "missing-class-docstring"]
+
+[tool.pylint.basic]
+good-names-rgxs = ["^visit_[A-Z][A-Za-z]+$"]
+
+[tool.pylint.design]
+max-attributes = 10
