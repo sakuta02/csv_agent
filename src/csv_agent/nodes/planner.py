@@ -12,6 +12,6 @@ def planner(state: AgentState, model: Model) -> dict:
     question = state.question.strip()
     if not question:
         raise ValueError("Задайте непустой вопрос.")
-    preview = describe_csv(state.path)
+    preview = describe_csv(state.path)[:3500]
     plan = model(SYSTEM, f"Вопрос — {question}\n{preview}")
-    return {"preview": preview, "plan": plan, "attempts": 0}
+    return {"preview": preview, "plan": plan}

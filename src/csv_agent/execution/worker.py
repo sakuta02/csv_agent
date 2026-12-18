@@ -1,10 +1,11 @@
+import json
 import sys
 from pathlib import Path
 
 import pandas as pd
 
 from csv_agent.dataset import read_csv
-from csv_agent.execution.interpreter import Interpreter
+from csv_agent.tools.table import HANDLERS
 
 
 def format_result(value) -> str:
@@ -21,7 +22,9 @@ def format_result(value) -> str:
 
 def main():
     frame = read_csv(Path(sys.argv[1]))
-    value = Interpreter(frame).run(sys.stdin.read())
+    call = json.load(sys.stdin)
+    handler = HANDLERS[call["name"]]
+    value = handler(frame, **call["arguments"])
     print(format_result(value))
 
 

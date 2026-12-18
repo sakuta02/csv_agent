@@ -20,8 +20,12 @@ class Interpreter(ast.NodeVisitor):
         self.names: dict[str, Any] = {"df": frame}
 
     def run(self, code: str):
-        for statement in ast.parse(code).body:
-            self.visit(statement)
+        statements = ast.parse(code).body
+        for statement in statements:
+            if statement is statements[-1] and isinstance(statement, ast.Expr):
+                self.names["result"] = self.visit(statement.value)
+            else:
+                self.visit(statement)
         if self.names.get("result") is None:
             raise ValueError("Сохраните вычисленное значение в result.")
         return self.names["result"]
@@ -39,8 +43,15 @@ class Interpreter(ast.NodeVisitor):
         elif isinstance(target, ast.Subscript):
             table = self.visit(target.value)
             table[self.visit(target.slice)] = value
+        elif isinstance(target, ast.Attribute) and target.attr == "columns":
+            table = self.visit(target.value)
+            if not isinstance(table, pd.DataFrame):
+                raise ValueError("Для изменения columns нужен DataFrame.")
+            table.columns = value
         else:
-            raise ValueError("Присвойте значение переменной или столбцу.")
+            raise ValueError(
+                "Используйте переменную, столбец или DataFrame.columns."
+            )
 
     def visit_Name(self, node):
         if node.id not in self.names:

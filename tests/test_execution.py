@@ -5,8 +5,8 @@ import pytest
 
 from csv_agent.dataset import read_csv
 from csv_agent.execution.interpreter import Interpreter
-from csv_agent.nodes.code_executor import code_executor
-from csv_agent.state import AgentState
+from csv_agent.nodes.tool_executor import run_tool
+from csv_agent.state import Call
 
 
 def test_revenue_by_city(sales):
@@ -55,7 +55,8 @@ def test_unsupported_code(sales, code):
 def test_executor_timeout(sales):
     error = TimeoutExpired("worker", 15)
     with patch("subprocess.run", side_effect=error):
-        output = code_executor(AgentState(sales, "Вопрос", code="result = 1"))
+        call = Call(name="execute_python", arguments={"code": "result = 1"})
+        output = run_tool(sales, call)
     assert "время" in output["error"]
     assert output["result"] == ""
 
@@ -63,6 +64,38 @@ def test_executor_timeout(sales):
 def test_calculation_uses_rows_beyond_preview(tmp_path):
     path = tmp_path / "long.csv"
     path.write_text("cost\n" + "1\n" * 100 + "17\n", encoding="utf-8")
-    state = AgentState(path, "Сумма", code='result = df["cost"].sum()')
-    output = code_executor(state)
+    args = {"code": 'result = df["cost"].sum()'}
+    output = run_tool(path, Call(name="execute_python", arguments=args))
     assert output == {"result": "117", "error": ""}
+
+
+def test_rename_columns_after_grouping(tmp_path):
+    path = tmp_path / "passengers.csv"
+    path.write_text(
+        "Survived,Sex,Age\n0,female,20\n0,female,30\n0,female,\n"
+        "0,male,42\n1,male,10\n1,female,70\n",
+        encoding="utf-8",
+    )
+    code = """
+df_filtered = df[df['Survived'] == 0]
+result = df_filtered.groupby('Sex')['Age'].mean().reset_index()
+result.columns = ['Sex', 'Average_Age']
+result
+"""
+    call = Call(name="execute_python", arguments={"code": code})
+    output = run_tool(path, call)
+    assert output["error"] == ""
+    assert output["result"].split() == [
+        "Sex", "Average_Age", "0", "female", "25.0", "1", "male", "42.0",
+    ]
+
+
+@pytest.mark.parametrize("code", [
+    "df.__class__ = 1",
+    "df.index = [1, 2, 3, 4]",
+    'df["цена"].columns = ["цена"]',
+    'df.columns = ["a", "b"]',
+])
+def test_invalid_assignments(sales, code):
+    with pytest.raises(ValueError):
+        Interpreter(read_csv(sales)).run(code + "\nresult = df")

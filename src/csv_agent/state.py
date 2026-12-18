@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TypedDict
 
@@ -8,14 +8,25 @@ class AgentInput(TypedDict):
     question: str
 
 
+class Call(TypedDict):
+    name: str
+    arguments: dict
+
+
+class Step(Call):
+    result: str
+    error: str
+
+
 @dataclass
 class AgentState:
     path: Path
     question: str
     preview: str = ""
     plan: str = ""
+    call: Call | None = None
+    steps: list[Step] = field(default_factory=list)
     code: str = ""
-    attempts: int = 0
     result: str = ""
     error: str = ""
     answer: str = ""

@@ -24,3 +24,18 @@ def test_local_qwen(sales, question, expected):
     for name, value in expected.items():
         assert re.search(rf"{name}\s+{value}\b", state["result"])
         assert str(value) in state["answer"]
+
+
+@pytest.mark.ollama
+@pytest.mark.skipif(os.getenv("RUN_OLLAMA") != "1", reason="Нужна Ollama")
+def test_multistep_orders(orders):
+    question = (
+        "Сначала узнай все статусы заказов, затем посчитай суммарное "
+        "количество товаров только для заказов со статусом Оплачен."
+    )
+    state = build_graph().invoke({"path": orders, "question": question})
+    steps = [step for step in state["steps"] if not step["error"]]
+    assert len(steps) >= 2
+    assert "Возврат" in steps[0]["result"]
+    assert "22" in steps[-1]["result"]
+    assert "22" in state["answer"]

@@ -1,19 +1,19 @@
-import csv
 from pathlib import Path
 
 import pandas as pd
 
+from csv_agent.formatting import detect_separator, parse_numbers
+
 
 def read_csv(path: Path, rows: int | None = None) -> pd.DataFrame:
     with path.open(encoding="utf-8-sig", newline="") as source:
-        sample = source.read(8192)
-        try:
-            dialect = csv.Sniffer().sniff(sample, delimiters=",;\t|")
-            delimiter = dialect.delimiter
-        except csv.Error:
-            delimiter = ","
+        delimiter = detect_separator(source.read(32768))
         source.seek(0)
-        return pd.read_csv(source, sep=delimiter, nrows=rows)
+        frame = pd.read_csv(source, sep=delimiter, nrows=rows)
+    if not isinstance(frame.index, pd.RangeIndex):
+        raise ValueError("Число полей не совпадает с заголовком.")
+    parse_numbers(frame)
+    return frame
 
 
 def describe_csv(path: Path) -> str:

@@ -8,7 +8,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Анализ CSV с помощью Qwen3")
     parser.add_argument("path", type=Path, help="Путь к CSV в UTF-8")
     parser.add_argument("question", help="Вопрос о данных")
-    parser.add_argument("--verbose", action="store_true", help="План и код")
+    parser.add_argument(
+        "--verbose", action="store_true", help="План и вызовы инструментов",
+    )
     args = parser.parse_args()
     try:
         state = build_graph().invoke({
@@ -19,9 +21,11 @@ def main() -> int:
 
     if args.verbose:
         print(f"План\n{state['plan']}\n")
-        print(f"Код (попытка {state['attempts']})\n{state['code']}\n")
-        if not state["error"]:
-            print(f"Результат\n{state['result']}\n")
+        for index, step in enumerate(state["steps"], start=1):
+            print(f"{index}. {step['name']}")
+            for name, value in step["arguments"].items():
+                print(f"{name} — {value}")
+            print(step["error"] or step["result"], end="\n\n")
     if state["error"]:
         parser.exit(1, state["answer"] + "\n")
     print(state["answer"])

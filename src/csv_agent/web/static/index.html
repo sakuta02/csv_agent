@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSV Agent — Чат с данными</title>
+  <link rel="icon" href="/static/logo.svg">
+  <link rel="stylesheet" href="/static/layout.css">
+  <link rel="stylesheet" href="/static/chat.css">
+  <link rel="stylesheet" href="/static/markdown.css">
+  <script type="module" src="/static/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="/static/logo.svg" width="23" alt="">CSV Agent</div>
+    <span id="model">Ollama</span>
+    <button id="clear" disabled>Очистить чат</button>
+  </header>
+  <input id="csv" type="file" accept=".csv,text/csv" hidden>
+  <input id="md" type="file" accept=".md,.markdown,text/markdown" hidden>
+  <section id="file" hidden>
+    <div class="file-line">
+      <button id="preview" aria-expanded="true" aria-controls="grid">
+        <svg viewBox="0 0 20 20"><path d="m6 8 4 4 4-4"/></svg>
+        <strong id="filename"></strong>
+      </button>
+      <span id="size"></span>
+      <button id="upload">Заменить</button>
+      <button id="remove" title="Убрать таблицу" aria-label="Убрать таблицу">×</button>
+    </div>
+    <div id="grid"><table aria-label="Первые строки CSV"></table></div>
+  </section>
+  <main id="feed">
+    <section id="intro">
+      <h1>Открыть таблицу</h1>
+      <div id="drop">
+        <div>
+          <strong>Перетащите CSV сюда</strong>
+          <small>UTF-8 · до 20 МБ</small>
+        </div>
+        <button id="choose" class="primary">Выбрать файл</button>
+      </div>
+      <button id="example">Открыть пример <span>orders.csv</span> →</button>
+    </section>
+    <section id="suggestions" aria-label="Примеры вопросов" hidden></section>
+    <div id="messages" role="log" aria-live="polite"></div>
+  </main>
+  <footer>
+    <div id="notice" role="alert" hidden></div>
+    <form>
+      <button id="attach" type="button" aria-label="Открыть Markdown в чате" title="Открыть Markdown в чате">
+        <svg viewBox="0 0 24 24"><path d="m21 11-9 9a6 6 0 0 1-8.5-8.5L13 2a4 4 0 0 1 5.7 5.7l-9.5 9.5a2 2 0 0 1-2.8-2.8l9-9"/></svg>
+        .md
+      </button>
+      <textarea id="question" maxlength="2000" rows="1" aria-label="Вопрос о данных" placeholder="Сначала откройте CSV" disabled></textarea>
+      <button class="primary" id="send" disabled aria-label="Отправить">
+        <svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
+      </button>
+    </form>
+    <small>В контексте модели только CSV и текущий вопрос</small>
+  </footer>
+</body>
+</html>
