@@ -1,0 +1,84 @@
+:root {
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  color: #242824;
+  background: #fcfcfa;
+  --line: #dedfd9;
+  --muted: #656b63;
+  --green: #205743;
+  --mono: "SFMono-Regular", Consolas, monospace;
+  --page: min(1060px, 100% - 80px);
+  --column: min(780px, 100% - 80px);
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+.csv-app {
+  margin: 0; height: 100vh; height: 100dvh;
+  display: grid; grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.csv-workspace { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0 }
+@media (max-width: 850px) {
+  .csv-app { display: flex; flex-direction: column }
+}
+button, textarea { font: inherit; color: inherit; border: 0; background: none }
+button {
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 500; gap: 7px; padding: 8px 11px; border-radius: 5px;
+}
+button:disabled { opacity: .46; cursor: default }
+button:hover:enabled { color: var(--green); background: #edf0eb }
+button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px }
+.primary { background: var(--green); color: white; padding: 10px 18px }
+.primary:hover:enabled { background: #153e30; color: white }
+svg { flex: none; width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
+small { color: var(--muted); font-size: 13px }
+header, .brand, .file-line { display: flex; align-items: center; gap: 14px }
+header {
+  flex: none; min-height: 60px; padding: 0 max(30px, (100% - 1280px) / 2);
+  background: white; border-bottom: 1px solid var(--line);
+}
+.brand { font-size: 17px; font-weight: 640; letter-spacing: -.5px; gap: 9px }
+#clear { margin-left: auto; font-size: 13px }
+#intro { width: var(--column); margin: auto; padding: 36px 0 }
+#intro p { color: var(--muted); margin: 0 0 26px }
+#intro h1 { font: 400 clamp(29px, 4vw, 40px)/1.2 Georgia, serif; margin: 0 0 10px; letter-spacing: -.9px }
+#drop {
+  display: flex; align-items: center; justify-content: space-between;
+  background: #f5f6f2; border: 1px dashed #b1b8ae; border-radius: 8px;
+  padding: clamp(20px, 4vw, 40px); gap: 20px;
+}
+#drop strong { font-weight: 550; font-size: 16px }
+#drop small { display: block; margin-top: 5px }
+#example { color: var(--green); margin: 14px 0 0 -10px }
+#example span { font: 13px var(--mono) }
+body.drag #feed { outline: 2px dashed var(--green); outline-offset: -6px; background: #edf3ee }
+#file { flex: none; width: var(--page); margin: 12px auto 0 }
+.file-line { gap: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line) }
+.file-line button { font-size: 13px; padding: 5px 8px }
+#preview { min-width: 0; padding-left: 0; font: 14px var(--mono) }
+#preview[aria-expanded="false"] svg { transform: rotate(-90deg) }
+#filename { text-overflow: ellipsis; overflow: hidden; white-space: nowrap }
+#size { color: var(--muted); font-size: 13px; white-space: nowrap }
+#upload { margin-left: auto; color: var(--green) }
+#remove { font-size: 20px; line-height: 1 }
+#grid { overflow: auto; max-height: min(28dvh, 260px); border-bottom: 1px solid var(--line); background: white }
+table { border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums }
+#grid table { width: 100%; font-size: 13px; white-space: pre }
+th, td { padding: 7px 13px; text-align: left; border-bottom: 1px solid #e8e9e4 }
+th { background: #f0f2ed; font-weight: 550 }
+#grid th { position: sticky; top: 0; color: #384939 }
+#grid td + td, #grid th + th { border-left: 1px solid #eceee9 }
+#grid .numeric { text-align: right }
+#grid tr:hover td { background: #f6f8f3 }
+#grid tr:last-child td { border-bottom: 0 }
+@media (max-width: 680px) {
+  :root { --page: calc(100% - 28px); --column: var(--page) }
+  header { gap: 8px; padding: 0 14px; min-height: 52px }
+  .brand { font-size: 15px; gap: 6px }
+  #clear { padding: 6px 0; font-size: 12px }
+  #drop { flex-direction: column; align-items: start; padding: 24px }
+  .file-line { gap: 4px; flex-wrap: wrap }
+  #preview { max-width: calc(100% - 130px) }
+  #size { order: 4; width: 100%; padding-left: 24px; font-size: 12px }
+  #grid { max-height: 23dvh }
+}

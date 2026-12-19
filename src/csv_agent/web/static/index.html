@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSV Agent — Чат с данными</title>
+  <link rel="icon" href="/static/logo.svg">
+  <link rel="stylesheet" href="/static/layout.css">
+  <link rel="stylesheet" href="/static/sidebar.css">
+  <link rel="stylesheet" href="/static/chat.css">
+  <link rel="stylesheet" href="/static/markdown.css">
+  <script type="module" src="/static/app.js"></script>
+</head>
+<body class="csv-app">
+  <aside id="sidebar">
+    <div class="brand"><img src="/static/logo.svg" width="23" alt="">CSV Agent</div>
+    <button id="new">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      Новый чат
+    </button>
+    <small>Чаты</small>
+    <nav id="chats" aria-label="Список чатов"></nav>
+    <noscript>Для работы чата включите JavaScript.</noscript>
+    <small id="storage-warning" hidden>Не удалось сохранить чаты в браузере</small>
+  </aside>
+  <div class="csv-workspace">
+    <header>
+      <button id="menu" aria-label="Список чатов" aria-controls="sidebar" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <span id="title">Новый чат</span>
+      <button id="add" hidden>Загрузить CSV</button>
+      <button id="clear" disabled>Очистить чат</button>
+    </header>
+    <input id="csv" type="file" accept=".csv,text/csv" hidden>
+    <section id="file" hidden>
+      <div class="file-line">
+        <button id="preview" aria-expanded="true" aria-controls="grid">
+          <svg viewBox="0 0 20 20"><path d="m6 8 4 4 4-4"/></svg>
+          <strong id="filename"></strong>
+        </button>
+        <span id="size"></span>
+        <button id="upload">Заменить</button>
+        <button id="remove" title="Убрать таблицу" aria-label="Убрать таблицу">×</button>
+      </div>
+      <div id="grid"><table aria-label="Первые строки CSV"></table></div>
+    </section>
+    <main id="feed">
+      <section id="intro">
+        <h1>С чего начнём?</h1>
+        <p>Напишите сообщение или загрузите таблицу для анализа.</p>
+        <div id="drop">
+          <div>
+            <strong>Перетащите CSV сюда</strong>
+            <small>UTF-8 · до 20 МБ</small>
+          </div>
+          <button id="choose" class="primary">Выбрать файл</button>
+        </div>
+        <button id="example">Открыть пример <span>orders.csv</span> →</button>
+      </section>
+      <section id="suggestions" aria-label="Примеры вопросов" hidden></section>
+      <div id="messages" role="log" aria-live="polite"></div>
+    </main>
+    <footer>
+      <div id="notice" role="alert" hidden></div>
+      <form>
+        <textarea id="question" maxlength="2000" rows="1" aria-label="Сообщение" placeholder="Напишите сообщение…"></textarea>
+        <button class="primary" id="send" disabled aria-label="Отправить">
+          <svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
+        </button>
+      </form>
+      <small>История хранится в этом браузере</small>
+    </footer>
+  </div>
+</body>
+</html>
