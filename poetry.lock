@@ -1597,6 +1597,21 @@ files = [
 tzdata = "*"
 
 [[package]]
+name = "python-dotenv"
+version = "1.2.4"
+description = "Read key-value pairs from a .env file and set them as environment variables"
+optional = false
+python-versions = ">=3.10"
+groups = ["main"]
+files = [
+    {file = "python_dotenv-1.2.4-py3-none-any.whl", hash = "sha256:42269a8a5b3fd54ffa6f3d84b18abed50064717576b4ecf03dc4a55d8aa04fdc"},
+    {file = "python_dotenv-1.2.4.tar.gz", hash = "sha256:f0d53e69935a851c0dcc78f3ab7aaccd8cabef0b92382b576b824212902873c0"},
+]
+
+[package.extras]
+cli = ["click (>=5.0)"]
+
+[[package]]
 name = "python-multipart"
 version = "0.0.36"
 description = "A streaming multipart parser for Python"
@@ -2433,4 +2448,4 @@ cffi = ["cffi (>=2.1.0) ; platform_python_implementation != \"PyPy\""]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11,<3.15"
-content-hash = "50ec31e32815aff9dfab3e4d5529c6ac9ff13920fc024504fcc96ceaf6b4d1d2"
+content-hash = "78ace767812555d30c8bfcbb78faa4968424fee591a27c845e067b1dd08170db"

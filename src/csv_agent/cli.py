@@ -5,7 +5,7 @@ from csv_agent.graph import build_graph
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Анализ CSV с помощью Qwen3")
+    parser = argparse.ArgumentParser(description="Анализ CSV")
     parser.add_argument("path", type=Path, help="Путь к CSV в UTF-8")
     parser.add_argument("question", help="Вопрос о данных")
     parser.add_argument(

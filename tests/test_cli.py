@@ -16,7 +16,9 @@ def test_missing_file(tmp_path, capsys):
 
 
 def test_ollama_unavailable():
-    with patch("csv_agent.model.Client") as client:
+    with patch("csv_agent.model.PROVIDER", "ollama"), patch(
+        "csv_agent.model.Client"
+    ) as client:
         client.return_value.chat.side_effect = ConnectionError
         with pytest.raises(RuntimeError, match="ollama serve"):
             ask("Инструкция", "Вопрос")
@@ -24,7 +26,9 @@ def test_ollama_unavailable():
 
 
 def test_empty_response():
-    with patch("csv_agent.model.Client") as client:
+    with patch("csv_agent.model.PROVIDER", "ollama"), patch(
+        "csv_agent.model.Client"
+    ) as client:
         client.return_value.chat.return_value.message.content = " "
         with pytest.raises(RuntimeError, match="пустой ответ"):
             ask("Инструкция", "Вопрос")

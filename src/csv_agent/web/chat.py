@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
-from csv_agent.model import MODEL_NAME
+from csv_agent.settings import MODEL_NAME, PROVIDER
 from csv_agent.state import AgentInput
 from csv_agent.web.events import stream_events
 from csv_agent.web.storage import get_path
@@ -26,7 +26,7 @@ def inputs(request: Request, message: Question) -> AgentInput:
 
 @router.get("/api/model")
 def model_name():
-    return {"name": MODEL_NAME}
+    return {"name": MODEL_NAME, "provider": PROVIDER}
 
 
 @router.post("/api/chat")

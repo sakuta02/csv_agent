@@ -4,7 +4,13 @@ import { showProgress } from "./progress.js"
 import { showAnswer, showDocument } from "./markdown.js"
 
 api.modelName()
-  .then(info => { byId("model").textContent = info.name })
+  .then(info => {
+    byId("model").textContent = info.name
+    if (info.provider === "openai") {
+      document.querySelector("footer small").textContent =
+        "Внешний API получает вопрос, образец CSV и результаты расчётов"
+    }
+  })
   .catch(() => { byId("model").textContent = "Модель недоступна" })
 
 const input = byId("csv")

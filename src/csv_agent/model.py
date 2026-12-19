@@ -1,14 +1,19 @@
-import os
 from collections.abc import Callable
 
 from httpx import HTTPError
 from ollama import Client, Message, ResponseError, Tool
 
+from csv_agent.remote import remote_chat
+from csv_agent.settings import MODEL_NAME, PROVIDER
+
 Model = Callable[[str, str], str]
-MODEL_NAME = os.getenv("CSV_AGENT_MODEL", "qwen3:8b")
 
 
 def chat(messages: list[dict], tools: list[Tool] | None = None) -> Message:
+    if PROVIDER == "openai":
+        return remote_chat(messages, tools)
+    if PROVIDER != "ollama":
+        raise RuntimeError("MODEL_PROVIDER должен быть openai или ollama.")
     client = Client(
         host="http://127.0.0.1:11434", timeout=120, trust_env=False,
     )
