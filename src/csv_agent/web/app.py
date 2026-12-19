@@ -5,14 +5,10 @@ from tempfile import TemporaryDirectory
 
 import uvicorn
 from fastapi import FastAPI
-from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
 
 from csv_agent.graph import build_graph
-from csv_agent.web import chat, files, markdown
+from csv_agent.web import chat, files, markdown, page
 from csv_agent.web.storage import clean_files
-
-STATIC = Path(__file__).parent / "static"
 
 
 @asynccontextmanager
@@ -33,12 +29,9 @@ app = FastAPI(title="CSV Agent", lifespan=lifespan)
 app.include_router(files.router)
 app.include_router(markdown.router)
 app.include_router(chat.router)
-app.mount("/static", StaticFiles(directory=STATIC), name="static")
-
-
-@app.get("/", include_in_schema=False)
-def index():
-    return FileResponse(STATIC / "index.html")
+app.include_router(page.router)
+app.mount("/static", page.assets, name="static")
+app.mount("/ui/{version}", page.assets, name="ui")
 
 
 def main():

@@ -1,12 +1,14 @@
-async function request(url, options) {
+async function fetchChecked(url, options) {
   const response = await fetch(url, options)
-  if (response.status === 204) return
+  if (response.ok) return response
   const body = await response.json()
-  if (!response.ok) {
-    const message = typeof body.detail === "string" ? body.detail : "Проверьте данные запроса."
-    throw new Error(message)
-  }
-  return body
+  const message = typeof body.detail === "string" ? body.detail : "Проверьте данные запроса."
+  throw Object.assign(new Error(message), { status: response.status })
+}
+
+async function request(url, options) {
+  const response = await fetchChecked(url, options)
+  if (response.status !== 204) return response.json()
 }
 
 export function upload(file) {
@@ -19,20 +21,24 @@ export function remove(id) {
   return request("/api/files/" + id, { method: "DELETE" })
 }
 
+export function filePreview(id) {
+  return request("/api/files/" + id)
+}
+
 export function modelName() {
   return request("/api/model")
 }
 
-export async function ask(id, question, onEvent) {
-  const response = await fetch("/api/chat/stream", {
+export async function ask(chat, question, onEvent) {
+  const response = await fetchChecked("/api/chat/stream", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ file_id: id, question })
+    body: JSON.stringify({
+      file_id: chat.file?.file_id,
+      question,
+      history: chat.turns.map(({ question, answer }) => ({ question, answer }))
+    })
   })
-  if (!response.ok) {
-    const body = await response.json()
-    throw new Error(typeof body.detail === "string" ? body.detail : "Проверьте вопрос.")
-  }
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader()
   let buffer = ""
   while (true) {

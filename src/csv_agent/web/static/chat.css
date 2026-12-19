@@ -7,9 +7,7 @@
 #suggestions button::after { content: "↗"; color: var(--green) }
 #suggestions button:hover { background: transparent }
 .user { font-size: 17px; font-weight: 570; white-space: pre-wrap; margin: 0 0 14px }
-.agent + .user, .document + .user, .document { border-top: 1px solid var(--line); margin-top: 30px; padding-top: 24px }
-.document:first-child { margin: 0; padding-top: 0; border: 0 }
-.document summary { font: 14px var(--mono); color: var(--green); padding: 8px 0 }
+.agent + .user { border-top: 1px solid var(--line); margin-top: 30px; padding-top: 24px }
 .agent details { font-size: 13px; color: var(--muted); margin-block: 4px }
 summary { cursor: pointer; width: fit-content }
 summary:hover { color: var(--green) }
@@ -27,13 +25,11 @@ form:focus-within { border-color: var(--green) }
 textarea { min-width: 0; flex: 1; resize: none; padding: 7px 4px; line-height: 22px; max-height: 150px; outline: none }
 textarea:disabled { opacity: 1 }
 textarea::placeholder { color: #868c83 }
-#attach { padding: 0 7px; height: 36px; font: 13px var(--mono); gap: 3px; color: var(--muted) }
 #send { width: 36px; height: 36px; padding: 0 }
 #send svg { width: 21px; height: 21px }
 @media (max-width: 680px) {
   textarea { font-size: 16px }
   footer small { font-size: 11px }
   form { gap: 4px; padding: 7px }
-  #attach { padding: 0 3px; font-size: 12px }
 }
 .plain { white-space: pre-wrap }

@@ -5,7 +5,6 @@ import pytest
 from fastapi.testclient import TestClient
 
 from csv_agent.dataset import read_csv
-from csv_agent.execution.interpreter import Interpreter
 from csv_agent.web.app import app
 
 
@@ -28,7 +27,7 @@ def test_quoted_fields_bom_and_decimal_comma(tmp_path, delimiter):
     assert frame.iloc[2, 2] == "200,00 ₽"
 
 
-def test_monthly_totals_after_deduplication(tmp_path):
+def test_monthly_totals_after_deduplication(tmp_path, calculate):
     path = tmp_path / "records.csv"
     path.write_text(
         "id;date;team;amount;discount\n"
@@ -44,13 +43,14 @@ df = df.drop_duplicates(subset=["id"])
 df["month"] = pd.to_datetime(df["date"], format="%d.%m.%Y").dt.month
 df["total"] = df["amount"] * (1 - df["discount"].fillna(0))
 result = df.groupby(["team", "month"])["total"].sum()
+assert result.to_dict() == {("A", 1): 80, ("A", 2): 30.5, ("B", 2): 270}
+result = result.sum()
 """
-    result = Interpreter(read_csv(path)).run(code)
-    assert result.to_dict() == {("A", 1): 80, ("A", 2): 30.5, ("B", 2): 270}
+    assert float(calculate(path, code)) == 380.5
 
 
-@pytest.mark.ollama
-@pytest.mark.skipif(os.getenv("RUN_OLLAMA") != "1", reason="Нужна Ollama")
+@pytest.mark.live_api
+@pytest.mark.skipif(os.getenv("RUN_LIVE_API") != "1", reason="Нужен API")
 def test_orders_through_fastapi(orders):
     question = (
         "Посчитай выручку по городам за январь 2026 года только для заказов "

@@ -26,7 +26,7 @@ TOOLS = [
     tool("get_unique_values", "Значения столбца и их частоты.", "column"),
     tool(
         "execute_python",
-        "Вычисления pandas по всей исходной df. Передай Python-код строкой "
+        "Python с pandas (pd) и NumPy (np) по всей исходной df. Код строкой "
         "в code. Присвой ответ переменной result.",
         "code",
     ),

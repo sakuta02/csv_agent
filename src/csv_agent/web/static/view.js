@@ -13,7 +13,6 @@ export function preview(open) {
 
 export function showFile(file) {
   byId("file").hidden = !file
-  byId("intro").hidden = !!file
   const table = byId("grid").querySelector("table")
   table.replaceChildren()
   if (!file) return
@@ -48,12 +47,13 @@ export function scrollDown() {
 }
 
 export function newQuestion(question) {
+  byId("intro").hidden = true
   byId("suggestions").hidden = true
   const user = element("p", question)
   user.className = "user"
   const agent = document.createElement("article")
   agent.className = "agent"
-  const status = element("p", "Анализирую данные…")
+  const status = element("p", "Готовлю ответ…")
   status.className = "pending"
   agent.append(status)
   byId("messages").append(user, agent)

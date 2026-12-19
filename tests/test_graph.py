@@ -79,18 +79,23 @@ def test_stops_after_three_failures(sales):
     assert state["result"] == ""
 
 
-def test_repeated_call_is_not_executed(sales):
+@pytest.mark.parametrize("call", [
+    Call(name="get_schema", arguments={}),
+    python("result = len(df)"),
+])
+def test_repeated_call_is_not_executed(sales, call):
     model = Mock(side_effect=["План", "4 строки"])
-    choose = Mock(return_value=Call(name="get_schema", arguments={}))
+    choose = Mock(return_value=call)
     with patch("csv_agent.nodes.tool_executor.run_tool") as run:
         run.return_value = {"result": "4 строки", "error": ""}
         state = build_graph(model, choose).invoke({
             "path": sales, "question": "Сколько строк?",
         })
     run.assert_called_once()
-    assert len(state["steps"]) == 4
-    assert "Частичный ответ" in state["answer"]
-    assert "4 строки" in state["answer"]
+    assert len(state["steps"]) == 1
+    assert state["answer"] == "4 строки"
+    assert not state["error"]
+    assert model.call_count == 2
 
 
 def test_iteration_limit_resets_errors_after_success(sales):

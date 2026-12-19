@@ -5,6 +5,7 @@ from uuid import UUID, uuid4
 from fastapi import APIRouter, HTTPException, Request, UploadFile
 
 from csv_agent.dataset import read_csv
+from csv_agent.web.storage import get_path
 
 router = APIRouter(prefix="/api/files")
 MAX_SIZE = 20 * 1024 * 1024
@@ -48,6 +49,11 @@ def upload(request: Request, file: UploadFile):
         path.unlink(missing_ok=True)
         raise
     return {"file_id": file_id, "name": name, **info}
+
+
+@router.get("/{file_id}")
+def get_preview(request: Request, file_id: UUID):
+    return preview(get_path(request.app.state.directory, file_id))
 
 
 @router.delete("/{file_id}", status_code=204)

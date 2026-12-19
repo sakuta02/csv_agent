@@ -64,12 +64,16 @@ def remote_chat(messages: list[dict], tools: list[Tool] | None) -> Message:
         response = httpx.post(
             f"{BASE_URL}/chat/completions",
             headers={"Authorization": f"Bearer {API_KEY}"},
-            json=payload, timeout=120, trust_env=False,
+            json=payload, timeout=httpx.Timeout(30, read=240), trust_env=False,
         )
         response.raise_for_status()
         return decode_message(response.json())
     except httpx.HTTPStatusError as exc:
         status = exc.response.status_code
         raise RuntimeError(f"Ошибка API модели — HTTP {status}.") from None
+    except httpx.ReadTimeout:
+        raise RuntimeError(
+            "Модель не ответила за 4 минуты. Повторите запрос позже."
+        ) from None
     except (httpx.HTTPError, ValueError):
         raise RuntimeError("API модели не ответил.") from None

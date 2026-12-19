@@ -8,7 +8,7 @@ from csv_agent.nodes.agent import select_tool
 from csv_agent.nodes.tool_executor import run_tool, tool_executor
 from csv_agent.state import AgentState, Call, Step
 from csv_agent.tools.catalog import TOOLS
-from csv_agent.tools.table import HANDLERS
+from csv_agent.tools.table import TOOL_NAMES
 
 
 def test_native_tool_selection():
@@ -19,7 +19,7 @@ def test_native_tool_selection():
     with patch("csv_agent.nodes.agent.chat", return_value=message) as chat:
         assert select_tool([]) == call
     chat.assert_called_once_with([], TOOLS)
-    assert {t.function.name for t in TOOLS if t.function} == set(HANDLERS)
+    assert {t.function.name for t in TOOLS if t.function} == TOOL_NAMES
 
 
 @pytest.mark.parametrize(("name", "expected"), [

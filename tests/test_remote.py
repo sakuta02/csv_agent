@@ -49,3 +49,10 @@ def test_api_error_does_not_expose_key():
         with pytest.raises(RuntimeError, match="401") as error:
             remote_chat([], None)
     assert "dummy" not in str(error.value)
+
+
+def test_model_timeout():
+    timeout = httpx.ReadTimeout("timeout")
+    with patch("csv_agent.remote.httpx.post", side_effect=timeout):
+        with pytest.raises(RuntimeError, match="4 минуты"):
+            remote_chat([], None)

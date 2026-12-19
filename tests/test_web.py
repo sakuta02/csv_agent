@@ -1,5 +1,6 @@
 import json
 import os
+import re
 from unittest.mock import Mock, patch
 from uuid import uuid4
 
@@ -13,7 +14,9 @@ from csv_agent.web.app import app
 
 @pytest.fixture(name="client")
 def web_client():
-    with TestClient(app) as session:
+    with TestClient(app) as session, patch(
+        "csv_agent.web.intent.ask", return_value="TABLE",
+    ):
         yield session
 
 
@@ -27,6 +30,10 @@ def test_page_and_example(client):
     response = client.get("/")
     assert response.status_code == 200
     assert "Чат с данными" in response.text
+    assert 'id="chats"' in response.text
+    assert 'id="model"' not in response.text
+    assert 'id="attach"' not in response.text
+    assert 'id="md"' not in response.text
     for name in ("app.js", "api.js", "view.js", "chat.css", "layout.css"):
         assert client.get("/static/" + name).status_code == 200
     data = client.get("/static/orders.csv").content
@@ -36,6 +43,26 @@ def test_page_and_example(client):
     assert len(info["columns"]) == 8
     assert info["preview"][3][-1] == "Скидка\nпо карте"
     assert info["preview"][1][-1] == ""
+
+
+def test_page_uses_one_version_for_styles_and_js(client):
+    page = client.get("/")
+    assert page.headers["cache-control"] == "no-store"
+    paths = re.findall(r'(?:href|src)="(/ui/[^"]+)"', page.text)
+    prefixes = {path.rsplit("/", 1)[0] for path in paths}
+    assert len(prefixes) == 1
+    prefix = prefixes.pop()
+    assert f"{prefix}/layout.css" in paths
+    assert f"{prefix}/app.js" in paths
+    for path in paths:
+        assert client.get(path).status_code == 200
+    script = client.get(f"{prefix}/app.js").text
+    imports = re.findall(r'from "\./([^"]+)"', script)
+    assert "chats.js" in imports
+    for name in imports:
+        response = client.get(f"{prefix}/{name}")
+        assert response.status_code == 200
+        assert "javascript" in response.headers["content-type"]
 
 
 def test_two_questions_use_file_without_history(client, sales):
@@ -71,7 +98,10 @@ def test_files_are_independent(client):
     second = upload(client, b"value\n5\n", "../same.csv")
     assert first["file_id"] != second["file_id"]
     assert first["name"] == "same.csv"
+    url = "/api/files/" + first["file_id"]
+    assert client.get(url).json()["preview"] == [["12"]]
     assert client.delete("/api/files/" + first["file_id"]).status_code == 204
+    assert client.get(url).status_code == 404
     data = {"question": "Сумма", "file_id": first["file_id"]}
     assert client.post("/api/chat", json=data).status_code == 404
 
@@ -114,7 +144,7 @@ def test_expired_upload(client):
     assert not path.exists()
 
 
-def test_chat_does_not_accept_paths_or_history(client):
+def test_chat_rejects_paths_and_invalid_history(client):
     data = {"file_id": str(uuid4()), "question": "Сумма"}
     assert client.post("/api/chat", json=data).status_code == 404
     for update in [

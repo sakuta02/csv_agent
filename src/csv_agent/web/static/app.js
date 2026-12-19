@@ -1,23 +1,21 @@
 import * as api from "./api.js"
 import { byId, showFile, preview, resetChat, newQuestion, scrollDown } from "./view.js"
+import { chats, current, emptyChat, save, select, showChats, title } from "./chats.js"
+import { bindFiles, uploadFile } from "./files.js"
 import { showProgress } from "./progress.js"
-import { showAnswer, showDocument } from "./markdown.js"
+import { showAnswer } from "./markdown.js"
 
-api.modelName()
-  .then(info => {
-    byId("model").textContent = info.name
-    if (info.provider === "openai") {
-      document.querySelector("footer small").textContent =
-        "Внешний API получает вопрос, образец CSV и результаты расчётов"
-    }
-  })
-  .catch(() => { byId("model").textContent = "Модель недоступна" })
-
-const input = byId("csv")
 const question = byId("question")
 const form = document.querySelector("form")
 let file = null
 let busy = false
+
+api.modelName().then(info => {
+  if (info.provider === "openai") {
+    document.querySelector("footer small").textContent =
+      "Проект Мазоватова Савелия и Снежаны Ниценко"
+  }
+}).catch(() => {})
 
 function notice(text = "") {
   byId("notice").hidden = !text
@@ -25,68 +23,122 @@ function notice(text = "") {
 }
 
 function refresh() {
-  for (const id of ["upload", "example", "remove", "choose", "attach"]) byId(id).disabled = busy
-  byId("clear").disabled = busy || !byId("messages").childElementCount
-  byId("send").disabled = busy || !file || !question.value.trim()
-  question.disabled = busy || !file
-  question.placeholder = file ? "Спросите что-нибудь о данных…" : "Сначала загрузите CSV-файл"
+  const hasMessages = !!byId("messages").childElementCount
+  byId("intro").hidden = !!file || hasMessages
+  byId("add").hidden = !!file || !hasMessages
+  byId("clear").disabled = busy || !hasMessages
+  byId("send").disabled = busy || !question.value.trim()
+  question.disabled = busy
+  question.placeholder = file ? "Спросите что-нибудь о данных…" : "Напишите сообщение…"
   question.style.height = "auto"
   question.style.height = question.scrollHeight + "px"
 }
 
-async function changeFile(source) {
-  if (busy) return
-  busy = true
-  notice()
+function setBusy(value) {
+  busy = value
+  showChats(openChat, deleteChat)
+  for (const id of ["upload", "example", "remove", "choose", "add", "new"]) byId(id).disabled = busy
+  for (const button of document.querySelectorAll("#chats button")) button.disabled = busy
   refresh()
+}
+
+function menu(open) {
+  document.body.classList.toggle("menu-open", open)
+  byId("menu").setAttribute("aria-expanded", String(open))
+}
+
+function forgetFile() {
+  file = null
+  current.file = null
+  save()
+  showFile(null)
+  byId("suggestions").hidden = true
+}
+
+async function openChat(chat) {
+  menu(false)
+  if (busy) return
+  select(chat)
+  notice()
+  question.value = ""
+  file = null
+  showFile(null)
+  resetChat(null)
+  setBusy(true)
   try {
-    if (source && /\.(md|markdown)$/i.test(source.name)) {
-      await showDocument(source)
-      return
+    if (chat.file) {
+      const info = await api.filePreview(chat.file.file_id)
+      file = { ...chat.file, ...info }
+      showFile(file)
+      preview(!chat.turns.length)
+      resetChat(file)
     }
-    if (source === "example") {
-      const response = await fetch("/static/orders.csv")
-      if (!response.ok) throw new Error("Не удалось открыть пример.")
-      source = new File([await response.blob()], "orders.csv")
-    }
-    const next = source ? await api.upload(source) : null
-    if (file) await api.remove(file.file_id)
-    if (file || !byId("messages").childElementCount) resetChat(next)
-    file = next
-    showFile(file)
-    question.value = ""
+  } catch (error) {
+    if (error.status === 404) forgetFile()
+    notice(error.message)
+  }
+  await Promise.all(chat.turns.map(turn => showAnswer(newQuestion(turn.question), turn.answer)))
+  setBusy(false)
+  scrollDown()
+}
+
+async function deleteChat(chat) {
+  if (busy || !window.confirm("Удалить чат «" + title(chat) + "»?")) return
+  setBusy(true)
+  try {
+    if (chat.file) await api.remove(chat.file.file_id)
+    chats.splice(chats.indexOf(chat), 1)
+    if (chat !== current) save()
   } catch (error) {
     notice(error.message)
   } finally {
-    busy = false
-    refresh()
+    setBusy(false)
+  }
+  if (!chats.includes(current)) await openChat(chats[0] || emptyChat())
+}
+
+async function changeFile(source) {
+  if (busy) return
+  if (source && source !== "example" && !/\.csv$/i.test(source.name)) {
+    notice("Выберите файл с расширением .csv.")
+    return
+  }
+  if (current.file && current.turns.length) {
+    if (!window.confirm("Смена таблицы очистит переписку. Продолжить?")) return
+  }
+  setBusy(true)
+  notice()
+  try {
+    const next = source ? await uploadFile(source) : null
+    if (current.file) {
+      await api.remove(current.file.file_id)
+      current.turns = []
+    }
+    file = next
+    current.file = file ? { file_id: file.file_id, name: file.name } : null
+    save(true)
+    showFile(file)
+    if (!current.turns.length) resetChat(file)
+  } catch (error) {
+    notice(error.message)
+  } finally {
+    setBusy(false)
   }
 }
 
-for (const picker of [input, byId("md")]) {
-  picker.onchange = () => {
-    if (picker.files.length) changeFile(picker.files[0])
-    picker.value = ""
-  }
+byId("menu").onclick = () => menu(!document.body.classList.contains("menu-open"))
+byId("new").onclick = () => {
+  const blank = chats.find(chat => !chat.file && !chat.turns.length)
+  openChat(blank || emptyChat())
 }
-byId("attach").onclick = () => byId("md").click()
-byId("upload").onclick = byId("choose").onclick = () => input.click()
-byId("example").onclick = () => changeFile("example")
-byId("remove").onclick = () => changeFile(null)
+bindFiles(changeFile)
 byId("preview").onclick = () => preview(byId("grid").hidden)
 byId("clear").onclick = () => {
+  if (!window.confirm("Очистить переписку в этом чате?")) return
+  current.turns = []
+  save()
   resetChat(file)
-  refresh()
-}
-document.ondragover = event => {
-  event.preventDefault()
-  document.body.classList.add("drag")
-}
-document.ondragleave = () => document.body.classList.remove("drag")
-document.ondrop = event => {
-  event.preventDefault()
-  document.body.classList.remove("drag")
-  if (event.dataTransfer.files.length) changeFile(event.dataTransfer.files[0])
+  setBusy(false)
 }
 byId("suggestions").onclick = event => {
   if (event.target.tagName !== "BUTTON") return
@@ -104,24 +156,25 @@ question.onkeydown = event => {
 form.onsubmit = async event => {
   event.preventDefault()
   const text = question.value.trim()
-  if (!text || busy || !file) return
-  busy = true
+  if (!text || busy) return
   question.value = ""
-  refresh()
-  notice()
   const body = newQuestion(text)
+  setBusy(true)
+  notice()
   try {
-    const answer = await api.ask(file.file_id, text, event => showProgress(body, event))
+    const answer = await api.ask(current, text, event => showProgress(body, event))
+    current.turns.push({ question: text, answer })
+    save(true)
     await showAnswer(body, answer)
   } catch (error) {
-    const message = body.querySelector("p")
+    if (error.status === 404) forgetFile()
+    const message = body.querySelector(".pending")
     message.className = "error"
     message.textContent = error.message
   } finally {
-    busy = false
-    refresh()
+    setBusy(false)
     question.focus()
     scrollDown()
   }
 }
-refresh()
+openChat(current)
